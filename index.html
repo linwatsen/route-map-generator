@@ -2,8 +2,18 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a" id="themeColorMeta">
+    <meta name="description" content="過往測量順序手機現場對照、拇指導航與路線圖片生成工具，支援離線使用。">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="測量路線圖">
     <title>📋 測量順序手機對照與圖片生成工具</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,7 +72,7 @@
             background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
             color: var(--text-primary);
             min-height: 100vh;
-            padding: 1.5rem 1rem;
+            padding: calc(1.5rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -854,6 +864,129 @@
         #hiddenCanvas {
             display: none;
         }
+
+        /* PWA 安裝提示橫幅 */
+        .pwa-banner {
+            display: none;
+            flex-direction: column;
+            gap: 0.75rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+
+        .pwa-banner.show {
+            display: flex;
+        }
+
+        .pwa-banner-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .pwa-banner-info {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .pwa-banner-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            flex-shrink: 0;
+        }
+
+        .pwa-banner-text {
+            min-width: 0;
+        }
+
+        .pwa-banner-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .pwa-banner-desc {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.35;
+            margin-top: 0.15rem;
+        }
+
+        .pwa-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-shrink: 0;
+        }
+
+        .pwa-install-btn {
+            padding: 0.45rem 0.85rem;
+            font-size: 0.82rem;
+            border-radius: 8px;
+            flex-grow: 0;
+            white-space: nowrap;
+        }
+
+        .pwa-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            line-height: 1;
+            padding: 0.35rem 0.45rem;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .pwa-close-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .pwa-guide-steps {
+            display: none;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 0.75rem 0.9rem;
+            line-height: 1.6;
+        }
+
+        [data-theme="light"] .pwa-guide-steps {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .pwa-guide-steps.show {
+            display: block;
+        }
+
+        .pwa-guide-steps ol {
+            padding-left: 1.2rem;
+            margin-top: 0.25rem;
+        }
+
+        @media (max-width: 420px) {
+            .pwa-banner-row {
+                flex-wrap: wrap;
+            }
+
+            .pwa-banner-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
     </style>
 </head>
 <body>
@@ -868,6 +1001,24 @@
     </header>
 
     <div class="container">
+        <!-- PWA 手機安裝提示橫幅 -->
+        <div class="pwa-banner" id="pwaInstallBanner" role="region" aria-label="安裝應用程式">
+            <div class="pwa-banner-row">
+                <div class="pwa-banner-info">
+                    <img src="./icons/icon-192.png" alt="App 圖示" class="pwa-banner-icon">
+                    <div class="pwa-banner-text">
+                        <div class="pwa-banner-title" id="pwaBannerTitle">安裝為手機 App</div>
+                        <div class="pwa-banner-desc" id="pwaBannerDesc">加入主畫面後可全螢幕開啟並離線使用</div>
+                    </div>
+                </div>
+                <div class="pwa-banner-actions">
+                    <button type="button" class="btn btn-primary pwa-install-btn" id="btnPwaInstall">立即安裝</button>
+                    <button type="button" class="pwa-close-btn" id="btnPwaDismiss" aria-label="關閉安裝提示">✕</button>
+                </div>
+            </div>
+            <div class="pwa-guide-steps" id="pwaGuideSteps"></div>
+        </div>
+
         <!-- 檔案載入區 (沒有數據時顯示拖放區，有數據時顯示檔案名稱) -->
         <div class="card" id="uploadCard">
             <div class="dropzone" id="dropzone">
@@ -1046,10 +1197,108 @@
         // --- 初始化頁面 ---
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
+            initPwa();
             loadStateFromLocalStorage();
             setupEventListeners();
             checkAutoload();
         });
+
+        // --- PWA 安裝與離線支援 ---
+        let deferredInstallPrompt = null;
+
+        function isStandaloneMode() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function isInAppBrowser() {
+            const ua = navigator.userAgent || '';
+            return /Line\/|FBAN|FBAV|Instagram|MicroMessenger|Threads/i.test(ua);
+        }
+
+        function isIosDevice() {
+            const ua = navigator.userAgent || '';
+            return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
+
+        function initPwa() {
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js', { scope: './' })
+                        .catch((err) => console.warn('Service Worker 註冊失敗:', err));
+                });
+            }
+
+            if (isStandaloneMode()) return;
+
+            const banner = document.getElementById('pwaInstallBanner');
+            const titleEl = document.getElementById('pwaBannerTitle');
+            const descEl = document.getElementById('pwaBannerDesc');
+            const installBtn = document.getElementById('btnPwaInstall');
+            const dismissBtn = document.getElementById('btnPwaDismiss');
+            const guideSteps = document.getElementById('pwaGuideSteps');
+            let currentMode = '';
+
+            const showBanner = (mode) => {
+                if (sessionStorage.getItem('pwa_banner_dismissed') === '1') return;
+                currentMode = mode;
+                guideSteps.classList.remove('show');
+                guideSteps.innerHTML = '';
+
+                if (mode === 'inapp') {
+                    titleEl.textContent = '請改用系統瀏覽器開啟';
+                    descEl.textContent = 'App 內建瀏覽器無法安裝，請用 Chrome 或 Safari 開啟此網址';
+                    installBtn.textContent = '查看方式';
+                    guideSteps.innerHTML = '<strong>如何切換瀏覽器：</strong><ol><li>點擊畫面右上角或右下角的「⋮ / ⋯ / 分享」選單</li><li>選擇「在預設瀏覽器中開啟」（Android 選 Chrome、iPhone 選 Safari）</li><li>開啟後即可直接點擊安裝到主畫面</li></ol>';
+                } else if (mode === 'ios') {
+                    titleEl.textContent = '安裝到 iPhone / iPad 主畫面';
+                    descEl.textContent = '加入主畫面後可全螢幕啟動並離線使用';
+                    installBtn.textContent = '安裝教學';
+                    guideSteps.innerHTML = '<strong>iOS 安裝步驟：</strong><ol><li>點擊瀏覽器工具列的「分享」圖示（方框向上箭頭）</li><li>往下滑動選單並點選「加入主畫面」</li><li>點擊右上角「新增」即可完成安裝</li></ol>';
+                } else {
+                    titleEl.textContent = '安裝為手機 App';
+                    descEl.textContent = '加入主畫面後可全螢幕開啟並支援離線使用';
+                    installBtn.textContent = '立即安裝';
+                }
+
+                banner.classList.add('show');
+            };
+
+            dismissBtn.addEventListener('click', () => {
+                banner.classList.remove('show');
+                sessionStorage.setItem('pwa_banner_dismissed', '1');
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (currentMode === 'prompt' && deferredInstallPrompt) {
+                    deferredInstallPrompt.prompt();
+                    const { outcome } = await deferredInstallPrompt.userChoice;
+                    deferredInstallPrompt = null;
+                    if (outcome === 'accepted') {
+                        banner.classList.remove('show');
+                    }
+                    return;
+                }
+                guideSteps.classList.toggle('show');
+            });
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                showBanner('prompt');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                banner.classList.remove('show');
+                showToast('已成功安裝到主畫面！');
+            });
+
+            if (isInAppBrowser()) {
+                showBanner('inapp');
+            } else if (isIosDevice()) {
+                showBanner('ios');
+            }
+        }
 
         function checkAutoload() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -1113,13 +1362,16 @@
             
             const btnIcon = document.getElementById('themeBtnIcon');
             const btnText = document.getElementById('themeBtnText');
+            const themeColorMeta = document.getElementById('themeColorMeta');
             
             if (theme === 'light') {
                 btnIcon.textContent = '🌙';
                 btnText.textContent = '深色模式';
+                if (themeColorMeta) themeColorMeta.setAttribute('content', '#f8fafc');
             } else {
                 btnIcon.textContent = '☀️';
                 btnText.textContent = '明亮模式';
+                if (themeColorMeta) themeColorMeta.setAttribute('content', '#0f172a');
             }
             // 重新繪製長圖以適應主題配色
             if (appState.parsedData.length > 0 && isTabActive('tab-image')) {
