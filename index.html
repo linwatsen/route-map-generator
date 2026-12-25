@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a" id="themeColorMeta">
-    <meta name="description" content="過往測量順序手機現場對照、拇指導航與路線圖片生成工具，支援離線使用。">
+    <meta name="description" content="過往測量順序手機現場清單對照、未測點檢視與 Markdown 紀錄匯出工具，支援離線使用。">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="測量路線圖">
-    <title>📋 測量順序手機對照與圖片生成工具</title>
+    <meta name="apple-mobile-web-app-title" content="測量清單">
+    <title>📋 測量點位清單對照工具</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -380,53 +380,42 @@
             border-color: rgba(0, 0, 0, 0.2);
         }
 
-        /* 頁籤標籤樣式 */
-        .tabs-header {
-            display: flex;
-            gap: 0.4rem;
-            background: rgba(15, 23, 42, 0.4);
-            padding: 0.25rem;
-            border-radius: 10px;
-            margin-bottom: 0.5rem;
-            border: 1px solid var(--card-border);
-        }
-
-        [data-theme="light"] .tabs-header {
-            background: rgba(0, 0, 0, 0.05);
-        }
-
-        .tab-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            padding: 0.5rem 0.75rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.85rem;
-            flex-grow: 1;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.25rem;
-        }
-
-        .tab-btn.active {
-            background: var(--card-bg);
-            color: var(--text-primary);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-            border: 1px solid var(--card-border);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
+        /* 清單區塊佈局 */
+        .list-section {
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            gap: 0.9rem;
+        }
+
+        .unmeasured-trigger-row {
+            display: flex;
+            width: 100%;
+        }
+
+        .btn-unmeasured {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .count-badge {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.1rem 0.55rem;
+            border-radius: 999px;
+            min-width: 1.6rem;
+            text-align: center;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
         }
 
         /* 搜尋與操作工具欄 */
@@ -485,19 +474,19 @@
         }
 
         /* 客製化滾動條 */
-        .list-container::-webkit-scrollbar, .image-preview-container::-webkit-scrollbar {
+        .list-container::-webkit-scrollbar, .modal-body::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
-        .list-container::-webkit-scrollbar-track, .image-preview-container::-webkit-scrollbar-track {
+        .list-container::-webkit-scrollbar-track, .modal-body::-webkit-scrollbar-track {
             background: transparent;
         }
-        .list-container::-webkit-scrollbar-thumb, .image-preview-container::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
+        .list-container::-webkit-scrollbar-thumb, .modal-body::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
             border-radius: 3px;
         }
-        [data-theme="light"] .list-container::-webkit-scrollbar-thumb, [data-theme="light"] .image-preview-container::-webkit-scrollbar-thumb {
-            background: rgba(0, 0, 0, 0.1);
+        [data-theme="light"] .list-container::-webkit-scrollbar-thumb, [data-theme="light"] .modal-body::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
         }
 
         .item-card {
@@ -665,157 +654,284 @@
             opacity: 0.5;
         }
 
-        /* 導航模式 UI */
-        .nav-mode-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.25rem;
-            padding: 0.5rem 0;
-        }
-
-        .nav-card {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 20px;
-            padding: 2rem 1.5rem;
-            text-align: center;
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        [data-theme="light"] .nav-card {
-            background: #ffffff;
-            border-color: rgba(0, 0, 0, 0.05);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
-        .nav-card.checked {
-            border-color: var(--success-color);
-            background: var(--card-checked-bg);
-        }
-
-        .nav-badge {
-            font-size: 0.9rem;
-            font-weight: 700;
-            background: var(--accent-gradient);
-            color: #ffffff;
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            box-shadow: 0 2px 5px rgba(79, 70, 229, 0.3);
-        }
-
-        .nav-name {
-            font-size: 2rem;
-            font-weight: 700;
-            margin: 0.5rem 0;
-            letter-spacing: -0.01em;
-        }
-
-        .nav-card.checked .nav-name {
-            text-decoration: line-through;
-            opacity: 0.6;
-        }
-
-        .nav-code {
-            font-size: 1.2rem;
-            font-family: monospace;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 0.3rem 0.8rem;
-            border-radius: 6px;
-            color: var(--accent-secondary);
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        [data-theme="light"] .nav-code {
-            background: #f1f5f9;
-        }
-
-
-        .nav-next-peek {
-            font-size: 0.85rem;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 0.5rem 1rem;
-            border-radius: 30px;
-            color: var(--text-secondary);
-            margin-top: 0.5rem;
-            width: 100%;
-            max-width: 280px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-        }
-
-        [data-theme="light"] .nav-next-peek {
-            background: #f1f5f9;
-            border-color: rgba(0, 0, 0, 0.05);
-        }
-
-        .nav-next-peek strong {
-            color: var(--accent-secondary);
-        }
-
-        .nav-big-btn {
-            width: 100%;
-            padding: 1.1rem;
-            border-radius: 14px;
-            font-size: 1.1rem;
-            font-weight: 700;
-            display: flex;
+        /* 未測點紀錄 Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(6px);
+            display: none;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+            padding: calc(1rem + env(safe-area-inset-top)) 0.75rem calc(1rem + env(safe-area-inset-bottom));
+            z-index: 900;
         }
 
-        .nav-btn-row {
+        .modal-overlay.show {
             display: flex;
-            width: 100%;
-            gap: 0.75rem;
         }
 
-        .nav-btn-half {
-            padding: 0.9rem;
+        [data-theme="light"] .modal-overlay {
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 560px;
+            max-height: 86vh;
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        [data-theme="light"] .modal-dialog {
+            background: #ffffff;
+            border-color: rgba(0, 0, 0, 0.1);
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 1rem 1.15rem 0.85rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .modal-header-text {
+            min-width: 0;
+        }
+
+        .modal-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .modal-subtitle {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+            line-height: 1.4;
+        }
+
+        .modal-close-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        [data-theme="light"] .modal-close-btn {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .modal-close-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .modal-subbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.65rem 1.15rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--card-border);
+            font-size: 0.82rem;
+        }
+
+        [data-theme="light"] .modal-subbar {
+            background: #f8fafc;
+        }
+
+        .modal-select-all {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .modal-select-all input[type="checkbox"],
+        .unmeasured-item-check input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--accent-primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .modal-selected-count {
+            color: var(--accent-secondary);
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 0.9rem 1.15rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex: 1;
+            min-height: 120px;
+        }
+
+        .unmeasured-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 0.8rem 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            transition: opacity 0.2s ease, border-color 0.2s ease;
+        }
+
+        [data-theme="light"] .unmeasured-item {
+            background: #f8fafc;
+        }
+
+        .unmeasured-item.excluded {
+            opacity: 0.55;
+        }
+
+        .unmeasured-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .unmeasured-item-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .unmeasured-point-name {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        .unmeasured-point-seq {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.06);
+            padding: 0.12rem 0.45rem;
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        [data-theme="light"] .unmeasured-point-seq {
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        .reason-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .reason-chip {
+            border: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-family: inherit;
+        }
+
+        [data-theme="light"] .reason-chip {
+            background: #ffffff;
+        }
+
+        .reason-chip:hover {
+            border-color: var(--accent-secondary);
+            color: var(--text-primary);
+        }
+
+        .reason-chip.active {
+            background: rgba(79, 70, 229, 0.22);
+            border-color: var(--accent-primary);
+            color: #e0e7ff;
+            font-weight: 600;
+        }
+
+        [data-theme="light"] .reason-chip.active {
+            background: rgba(79, 70, 229, 0.12);
+            border-color: var(--accent-primary);
+            color: #3730a3;
+        }
+
+        .unmeasured-custom-input {
+            width: 100%;
+            padding: 0.5rem 0.7rem;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.84rem;
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        [data-theme="light"] .unmeasured-custom-input {
+            background: #ffffff;
+            border-color: rgba(0, 0, 0, 0.15);
+        }
+
+        .unmeasured-custom-input:focus {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+        }
+
+        .modal-empty {
+            text-align: center;
+            padding: 2.25rem 1rem;
+            color: var(--success-color);
+            font-weight: 600;
             font-size: 0.95rem;
         }
 
-        /* 圖片匯出模式 UI */
-        .image-export-container {
+        .modal-footer {
             display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            align-items: center;
+            gap: 0.65rem;
+            padding: 0.85rem 1.15rem;
+            border-top: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.02);
         }
 
-        .image-preview-container {
-            width: 100%;
-            height: 300px;
-            overflow-y: auto;
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            background: rgba(0,0,0,0.3);
-            display: flex;
-            justify-content: center;
-            padding: 1rem;
-            position: relative;
-        }
-
-        [data-theme="light"] .image-preview-container {
-            background: #cbd5e1;
-        }
-
-        .image-preview-container img {
-            max-width: 100%;
-            height: auto;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-            border-radius: 4px;
+        [data-theme="light"] .modal-footer {
+            background: #f8fafc;
         }
 
         /* Toast 訊息 */
@@ -858,11 +974,6 @@
         }
         footer a:hover {
             text-decoration: underline;
-        }
-
-        /* 隱藏 Canvas 用於繪圖 */
-        #hiddenCanvas {
-            display: none;
         }
 
         /* PWA 安裝提示橫幅 */
@@ -992,8 +1103,8 @@
 <body>
 
     <header>
-        <h1>📋 測量對照與圖片生成</h1>
-        <p>過往測量順序手機現場對照與路線圖片下載</p>
+        <h1>📋 測量點位清單對照</h1>
+        <p>過往測量順序手機現場對照與未測點紀錄</p>
         <button class="theme-toggle" id="themeToggleBtn">
             <span id="themeBtnIcon">☀️</span>
             <span id="themeBtnText">明亮模式</span>
@@ -1085,28 +1196,22 @@
                 </div>
             </div>
 
-            <!-- 頁籤標籤 -->
-            <div class="tabs-header">
-                <button class="tab-btn active" data-tab="tab-list">
-                    📝 清單對照
-                </button>
-                <button class="tab-btn" data-tab="tab-nav">
-                    🧭 拇指導航
-                </button>
-                <button class="tab-btn" data-tab="tab-image">
-                    🖼️ 生成路線圖
-                </button>
-            </div>
+            <!-- 清單對照主區 -->
+            <div class="list-section">
+                <div class="unmeasured-trigger-row">
+                    <button type="button" class="btn btn-primary btn-unmeasured" id="btnShowUnmeasured">
+                        📋 列出未測觀測點
+                        <span class="count-badge" id="unmeasuredCountBadge">0</span>
+                    </button>
+                </div>
 
-            <!-- 清單對照頁面 -->
-            <div class="tab-content active" id="tab-list">
                 <div class="toolbar">
                     <div class="search-box">
                         <svg viewBox="0 0 24 24">
                             <circle cx="11" cy="11" r="8"/>
                             <path d="M21 21l-4.35-4.35"/>
                         </svg>
-                        <input type="text" id="searchInput" placeholder="搜尋點位名稱或儀器代碼...">
+                        <input type="text" id="searchInput" placeholder="搜尋點位名稱或高程...">
                     </div>
                     <button class="btn btn-secondary" id="btnResetProgress" style="flex-grow: 0; padding: 0.55rem 0.8rem; font-size: 0.8rem; white-space: nowrap;">
                         重置進度
@@ -1117,49 +1222,36 @@
                     <!-- 卡片元件會在這裡生成 -->
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- 拇指導航頁面 -->
-            <div class="tab-content" id="tab-nav">
-                <div class="nav-mode-container">
-                    <div class="nav-card" id="navCard">
-                        <div class="nav-badge" id="navBadge">順序 1</div>
-                        <div class="nav-name" id="navName">1001</div>
-                        <div class="nav-code" id="navCode">ow1001015</div>
-                        <div class="nav-next-peek" id="navNextPeek">下一站：<strong>1002 (學校裡面)</strong></div>
-                    </div>
-                    
-                    <button class="btn btn-primary nav-big-btn" id="btnNavToggleCheck">
-                        <span id="navCheckIcon">✓</span> <span id="navCheckText">標記為已完成</span>
-                    </button>
-
-                    <div class="nav-btn-row">
-                        <button class="btn btn-secondary nav-btn-half" id="btnNavPrev">◀ 上一站</button>
-                        <button class="btn btn-secondary nav-btn-half" id="btnNavNext">下一站 ▶</button>
-                    </div>
+    <!-- 未測觀測點紀錄 Modal -->
+    <div class="modal-overlay" id="unmeasuredModal" role="dialog" aria-modal="true" aria-labelledby="unmeasuredModalTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-header-text">
+                    <h2 class="modal-title" id="unmeasuredModalTitle">📋 尚未測量觀測點</h2>
+                    <p class="modal-subtitle">僅包含英文開頭觀測點（同名點位已去重，任一筆已勾選即視為已測）</p>
                 </div>
+                <button type="button" class="modal-close-btn" id="btnCloseUnmeasuredModal" aria-label="關閉視窗">✕</button>
             </div>
-
-            <!-- 路線長圖生成頁面 -->
-            <div class="tab-content" id="tab-image">
-                <div class="image-export-container">
-                    <div class="image-preview-container">
-                        <!-- Canvas 渲染出的長圖將會以 <img> 預覽在此 -->
-                        <img id="exportedImagePreview" alt="路線圖預覽">
-                    </div>
-                    <div class="btn-group" style="width: 100%;">
-                        <button class="btn btn-primary" id="btnDownloadPng">💾 下載 PNG 路線長圖</button>
-                        <button class="btn btn-secondary" id="btnDownloadJpg">💾 下載 JPG 路線長圖</button>
-                    </div>
-                </div>
+            <div class="modal-subbar" id="unmeasuredSubbar">
+                <label class="modal-select-all">
+                    <input type="checkbox" id="toggleAllUnmeasured">
+                    <span>全選／取消全選</span>
+                </label>
+                <span class="modal-selected-count" id="unmeasuredSelectedCount">已選匯出 0 / 0 筆</span>
+            </div>
+            <div class="modal-body" id="unmeasuredListContainer"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btnCopyMd">📋 複製 Markdown</button>
+                <button type="button" class="btn btn-primary" id="btnExportMd">💾 匯出 .md 檔</button>
             </div>
         </div>
     </div>
 
-    <!-- 隱藏 Canvas 用於生成路線長圖 -->
-    <canvas id="hiddenCanvas"></canvas>
-
     <footer>
-        <p>測量順序對照工具 • 支援離線使用 • 透過 GitHub 託管於 Vercel</p>
+        <p>測量點位清單對照工具 • 支援離線使用</p>
     </footer>
 
     <!-- Toast 泡泡提示 -->
@@ -1167,6 +1259,11 @@
 
     <script>
         // --- 全域變數定義 ---
+        const PRESET_REASONS = [
+            '點位損毀／遺失／覆蓋',
+            '雜物／機具遮擋'
+        ];
+
         let appState = {
             workbook: null,       // SheetJS 讀取出的 Excel 活頁簿
             sheetNames: [],       // 所有 Sheet 名稱
@@ -1184,9 +1281,7 @@
             // 整理後供渲染的資料清單
             parsedData: [],       // 結構：[{seq: 1, name: "1001", code: "ow...", originalIndex: 0}]
             checkedStates: {},    // 以點位唯一鍵（以原資料序號+名稱組合成鍵，避免重複）對應是否已量測：{ key: true/false }
-            
-            // 拇指導航當前索引
-            navIndex: 0,
+            unmeasuredNotes: {},  // 未測點紀錄：{ [UPPER_NAME]: { included: true, reasons: [], customReason: "" } }
             
             // 檔案基本資訊
             fileName: "",
@@ -1320,7 +1415,9 @@
                     console.log('清除舊的快取狀態與量測進度...');
                     localStorage.removeItem('measure_saved_state');
                     localStorage.removeItem('measure_checked_states');
+                    localStorage.removeItem('measure_unmeasured_notes');
                     appState.checkedStates = {};
+                    appState.unmeasuredNotes = {};
                 }
                 
                 // 使用動態時間戳記防止快取，fetch 該檔案
@@ -1372,10 +1469,6 @@
                 btnIcon.textContent = '☀️';
                 btnText.textContent = '明亮模式';
                 if (themeColorMeta) themeColorMeta.setAttribute('content', '#0f172a');
-            }
-            // 重新繪製長圖以適應主題配色
-            if (appState.parsedData.length > 0 && isTabActive('tab-image')) {
-                generateRouteImage();
             }
         }
 
@@ -1429,25 +1522,6 @@
             document.getElementById('nameColSelect').addEventListener('change', (e) => { appState.mapping.nameCol = e.target.value; updateParsedData(); });
             document.getElementById('codeColSelect').addEventListener('change', (e) => { appState.mapping.codeCol = e.target.value; updateParsedData(); });
 
-            // 頁籤切換
-            const tabBtns = document.querySelectorAll('.tab-btn');
-            tabBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const targetTab = btn.getAttribute('data-tab');
-                    tabBtns.forEach(b => b.classList.remove('active'));
-                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                    
-                    btn.classList.add('active');
-                    document.getElementById(targetTab).classList.add('active');
-                    
-                    if (targetTab === 'tab-image') {
-                        generateRouteImage();
-                    } else if (targetTab === 'tab-nav') {
-                        renderNavCard();
-                    }
-                });
-            });
-
             // 搜尋過濾
             document.getElementById('searchInput').addEventListener('input', () => {
                 renderList();
@@ -1457,63 +1531,49 @@
             document.getElementById('btnResetProgress').addEventListener('click', () => {
                 if (confirm('確定要清除目前的測量勾選進度嗎？')) {
                     appState.checkedStates = {};
+                    appState.unmeasuredNotes = {};
                     saveCheckedStates();
+                    localStorage.removeItem('measure_unmeasured_notes');
                     updateProgress();
                     renderList();
-                    renderNavCard();
                     showToast('已重置量測進度');
                 }
             });
 
-            // 導航頁面按鈕
-            document.getElementById('btnNavPrev').addEventListener('click', () => {
-                if (appState.navIndex > 0) {
-                    appState.navIndex--;
-                    renderNavCard();
-                } else {
-                    showToast('已是第一站');
+            // 未測觀測點按鈕與 Modal 控制
+            document.getElementById('btnShowUnmeasured').addEventListener('click', openUnmeasuredModal);
+            document.getElementById('btnCloseUnmeasuredModal').addEventListener('click', closeUnmeasuredModal);
+            document.getElementById('unmeasuredModal').addEventListener('click', (e) => {
+                if (e.target.id === 'unmeasuredModal') {
+                    closeUnmeasuredModal();
                 }
             });
-            document.getElementById('btnNavNext').addEventListener('click', () => {
-                if (appState.navIndex < appState.parsedData.length - 1) {
-                    appState.navIndex++;
-                    renderNavCard();
-                } else {
-                    showToast('已是最後一站');
-                }
-            });
-            document.getElementById('btnNavToggleCheck').addEventListener('click', () => {
-                const item = appState.parsedData[appState.navIndex];
-                if (item) {
-                    const itemKey = getItemKey(item);
-                    appState.checkedStates[itemKey] = !appState.checkedStates[itemKey];
-                    saveCheckedStates();
-                    updateProgress();
-                    renderNavCard();
-                    renderList();
-                    
-                    // 若是點擊完成，且還有下一站，自動在 800ms 後跳轉至下一站
-                    if (appState.checkedStates[itemKey] && appState.navIndex < appState.parsedData.length - 1) {
-                        showToast(`已完成第 ${appState.navIndex + 1} 站！將自動跳轉到下一站`);
-                        setTimeout(() => {
-                            if (isTabActive('tab-nav')) {
-                                appState.navIndex++;
-                                renderNavCard();
-                            }
-                        }, 800);
-                    } else if (appState.navIndex === appState.parsedData.length - 1) {
-                        showToast('恭喜！已完成最後一站測量！');
-                    }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.getElementById('unmeasuredModal').classList.contains('show')) {
+                    closeUnmeasuredModal();
                 }
             });
 
-            // 下載圖片按鈕
-            document.getElementById('btnDownloadPng').addEventListener('click', () => downloadImage('png'));
-            document.getElementById('btnDownloadJpg').addEventListener('click', () => downloadImage('jpeg'));
-        }
+            document.getElementById('toggleAllUnmeasured').addEventListener('change', (e) => {
+                const checked = e.target.checked;
+                const { unmeasuredPoints } = getObservationPointStats();
+                unmeasuredPoints.forEach((pt) => {
+                    const note = getUnmeasuredNote(pt.key);
+                    note.included = checked;
+                });
+                saveUnmeasuredNotes();
 
-        function isTabActive(tabId) {
-            return document.getElementById(tabId).classList.contains('active');
+                const container = document.getElementById('unmeasuredListContainer');
+                container.querySelectorAll('.unmeasured-item').forEach((card) => {
+                    const cb = card.querySelector('.unmeasured-item-check input[type="checkbox"]');
+                    if (cb) cb.checked = checked;
+                    card.classList.toggle('excluded', !checked);
+                });
+                updateUnmeasuredSelectionSummary(unmeasuredPoints);
+            });
+
+            document.getElementById('btnCopyMd').addEventListener('click', copyUnmeasuredMarkdown);
+            document.getElementById('btnExportMd').addEventListener('click', downloadUnmeasuredMarkdown);
         }
 
         // --- 解析 ASC 格式數據 ---
@@ -1559,12 +1619,12 @@
             updateParsedData();
             
             document.getElementById('mainDisplayCard').style.display = 'block';
-            appState.navIndex = 0;
         }
 
         // --- 處理檔案解析 ---
         function processFile(file) {
             if (!file) return;
+            const prevFileName = appState.fileName;
             appState.fileName = file.name;
             
             const isAsc = file.name.toLowerCase().endsWith('.asc');
@@ -1572,6 +1632,10 @@
             
             reader.onload = function(e) {
                 try {
+                    if (prevFileName && prevFileName !== file.name) {
+                        appState.unmeasuredNotes = {};
+                        localStorage.removeItem('measure_unmeasured_notes');
+                    }
                     document.getElementById('dropzone').style.display = 'none';
                     document.getElementById('fileLoadedArea').style.display = 'block';
                     document.getElementById('loadedFileName').textContent = file.name;
@@ -1654,7 +1718,6 @@
             updateParsedData();
             
             document.getElementById('mainDisplayCard').style.display = 'block';
-            appState.navIndex = 0;
         }
 
         // 自動偵測 Excel 欄位
@@ -1798,11 +1861,6 @@
             document.getElementById('loadedFileCount').textContent = `${appState.parsedData.length} 筆點位`;
             updateProgress();
             renderList();
-            renderNavCard();
-            
-            if (isTabActive('tab-image')) {
-                generateRouteImage();
-            }
         }
 
         // --- 點位 Unique Key 生成 ---
@@ -1813,7 +1871,12 @@
 
         // --- 進度計算與更新 ---
         function updateProgress() {
-            if (appState.parsedData.length === 0) return;
+            updateUnmeasuredBadge();
+            if (appState.parsedData.length === 0) {
+                document.getElementById('progressText').textContent = '0 / 0 (0%)';
+                document.getElementById('progressBarFill').style.width = '0%';
+                return;
+            }
             
             let checkedCount = 0;
             appState.parsedData.forEach(item => {
@@ -1898,9 +1961,6 @@
                     } else {
                         card.classList.remove('checked');
                     }
-                    
-                    // 更新導航與長圖
-                    renderNavCard();
                 });
                 
                 container.appendChild(card);
@@ -1915,261 +1975,313 @@
             }
         }
 
-        // --- 拇指導航渲染 (Navigation View) ---
-        function renderNavCard() {
-            if (appState.parsedData.length === 0) return;
-            
-            const item = appState.parsedData[appState.navIndex];
-            if (!item) return;
-            
-            const key = getItemKey(item);
-            const isChecked = !!appState.checkedStates[key];
-            
-            const navCard = document.getElementById('navCard');
-            const navBadge = document.getElementById('navBadge');
-            const navName = document.getElementById('navName');
-            const navCode = document.getElementById('navCode');
-            const navNextPeek = document.getElementById('navNextPeek');
-            
-            const toggleBtn = document.getElementById('btnNavToggleCheck');
-            const checkIcon = document.getElementById('navCheckIcon');
-            const checkText = document.getElementById('navCheckText');
-            
-            // 填寫內容
-            navBadge.textContent = `順序 ${item.seq} (第 ${appState.navIndex + 1}/${appState.parsedData.length} 站)`;
-            if (item.isTP) {
-                navName.innerHTML = `${item.name} <span class="tp-badge" style="font-size: 1rem; padding: 0.2rem 0.5rem; vertical-align: middle; margin-left: 0.75rem;">🔄 轉點</span>`;
-            } else {
-                navName.textContent = item.name;
-            }
-            navCode.textContent = `高程：${item.code}`;
-            
-            // 標記勾選狀態
-            if (isChecked) {
-                navCard.classList.add('checked');
-                toggleBtn.style.background = '#6b7280'; // 灰色
-                toggleBtn.style.boxShadow = 'none';
-                checkIcon.textContent = '↩';
-                checkText.textContent = '取消完成標記';
-            } else {
-                navCard.classList.remove('checked');
-                toggleBtn.style.background = 'var(--accent-gradient)';
-                toggleBtn.style.boxShadow = '0 4px 12px rgba(16, 185, 129, 0.2)';
-                checkIcon.textContent = '✓';
-                checkText.textContent = '標記為已完成';
-            }
-            
-            // 下一站預覽
-            if (appState.navIndex < appState.parsedData.length - 1) {
-                const nextItem = appState.parsedData[appState.navIndex + 1];
-                navNextPeek.innerHTML = `下一站 ➔ <strong>[順序 ${nextItem.seq}] ${nextItem.name}</strong>`;
-                navNextPeek.style.visibility = 'visible';
-            } else {
-                navNextPeek.innerHTML = '🎉 這是最後一站測量點囉！';
-            }
-        }
+        // --- 未測觀測點篩選與紀錄 ---
+        function getObservationPointStats() {
+            const pointMap = new Map();
 
-        // --- Canvas 路線長圖繪製與匯出 ---
-        function generateRouteImage() {
-            if (appState.parsedData.length === 0) return;
-            
-            const canvas = document.getElementById('hiddenCanvas');
-            const ctx = canvas.getContext('2d');
-            
-            const N = appState.parsedData.length;
-            
-            // 設定版面尺寸 (高畫質手機寬度)
-            const width = 800;
-            const titleHeight = 160;
-            const itemSpacing = 120;
-            const footerHeight = 100;
-            const height = titleHeight + (N - 1) * itemSpacing + footerHeight;
-            
-            canvas.width = width;
-            canvas.height = height;
-            
-            // 依主題決定色彩系統
-            const isLight = appState.theme === 'light';
-            const colors = {
-                bg: isLight ? '#f8fafc' : '#020617',
-                cardBg: isLight ? '#ffffff' : '#0f172a',
-                border: isLight ? '#e2e8f0' : '#1e293b',
-                textTitle: isLight ? '#0f172a' : '#ffffff',
-                textSub: isLight ? '#64748b' : '#94a3b8',
-                accentLine: '#4f46e5',
-                accentDot: '#06b6d4',
-                checkedDot: '#10b981',
-                warningDot: '#f59e0b',
-                textBtn: '#ffffff'
-            };
+            appState.parsedData.forEach((item) => {
+                const trimmedName = String(item.name || '').trim();
+                if (!/^[A-Za-z]/.test(trimmedName)) return;
 
-            // 1. 繪製底色
-            ctx.fillStyle = colors.bg;
-            ctx.fillRect(0, 0, width, height);
-
-            // 2. 繪製標題區
-            ctx.fillStyle = colors.textTitle;
-            ctx.font = 'bold 36px "Outfit", "Noto Sans TC", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('📋 現場測量路線順序對照圖', width / 2, 70);
-            
-            ctx.fillStyle = colors.textSub;
-            ctx.font = '18px "Noto Sans TC", sans-serif';
-            const dateStr = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
-            ctx.fillText(`檔案來源：${appState.fileName}  |  生成日期：${dateStr}  |  總計點位：${N} 個`, width / 2, 110);
-            
-            // 繪製分隔線
-            ctx.strokeStyle = colors.border;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(80, 140);
-            ctx.lineTo(width - 80, 140);
-            ctx.stroke();
-
-            // 3. 繪製中間的連線 (路線主軸)
-            const centerX = 160; // 節點圓圈的中心 X
-            const startY = titleHeight + 30;
-            const endY = startY + (N - 1) * itemSpacing;
-            
-            ctx.strokeStyle = colors.border;
-            ctx.lineWidth = 6;
-            ctx.beginPath();
-            ctx.moveTo(centerX, startY);
-            ctx.lineTo(centerX, endY);
-            ctx.stroke();
-
-            // 4. 依序繪製每個點位節點與卡片
-            appState.parsedData.forEach((item, idx) => {
-                const nodeY = startY + idx * itemSpacing;
-                const isChecked = !!appState.checkedStates[getItemKey(item)];
-                
-                // (a) 繪製主軸上的指示點 (大圓與內圓)
-                ctx.beginPath();
-                ctx.arc(centerX, nodeY, 18, 0, Math.PI * 2);
-                ctx.fillStyle = colors.bg;
-                ctx.strokeStyle = isChecked ? colors.checkedDot : (item.isTP ? colors.warningDot : colors.accentLine);
-                ctx.lineWidth = 4;
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(centerX, nodeY, 8, 0, Math.PI * 2);
-                ctx.fillStyle = isChecked ? colors.checkedDot : (item.isTP ? colors.warningDot : colors.accentDot);
-                ctx.fill();
-
-                // (b) 繪製連線箭頭 (指向下一個節點，如果不是最後一個的話)
-                if (idx < N - 1) {
-                    const arrowY = nodeY + itemSpacing / 2;
-                    ctx.fillStyle = isChecked ? colors.checkedDot : (item.isTP ? colors.warningDot : colors.accentDot);
-                    ctx.beginPath();
-                    ctx.moveTo(centerX - 6, arrowY - 4);
-                    ctx.lineTo(centerX + 6, arrowY - 4);
-                    ctx.lineTo(centerX, arrowY + 6);
-                    ctx.closePath();
-                    ctx.fill();
+                const normalizedKey = trimmedName.toUpperCase();
+                if (!pointMap.has(normalizedKey)) {
+                    pointMap.set(normalizedKey, {
+                        key: normalizedKey,
+                        name: trimmedName,
+                        code: item.code,
+                        firstSeq: item.seq,
+                        isMeasured: false
+                    });
                 }
 
-                // (c) 繪製右側資料卡片背景
-                const cardX = centerX + 50;
-                const cardW = width - cardX - 80;
-                const cardH = 86;
-                const cardY = nodeY - cardH / 2;
-                
-                ctx.fillStyle = colors.cardBg;
-                ctx.strokeStyle = isChecked ? colors.checkedDot : (item.isTP ? colors.warningDot : colors.border);
-                ctx.lineWidth = (isChecked || item.isTP) ? 3 : 2;
-                
-                // 圓角矩形
-                drawRoundRect(ctx, cardX, cardY, cardW, cardH, 12);
-                ctx.fill();
-                ctx.stroke();
-
-                // (d) 填入卡片文字
-                // 順序標籤
-                ctx.fillStyle = isChecked ? colors.checkedDot : '#4f46e5';
-                ctx.font = 'bold 16px "Outfit", "Noto Sans TC", sans-serif';
-                ctx.textAlign = 'left';
-                ctx.fillText(`[${item.seq}]`, cardX + 20, cardY + 36);
-
-                // 點位名稱
-                ctx.fillStyle = colors.textTitle;
-                ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
-                ctx.textAlign = 'left';
-                ctx.fillText(item.name, cardX + 70, cardY + 36);
-
-                // 轉點標記
-                if (item.isTP) {
-                    ctx.fillStyle = colors.warningDot;
-                    ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
-                    ctx.textAlign = 'right';
-                    ctx.fillText('🔄 轉點', cardX + cardW - 20, cardY + 36);
-                }
-
-                // 高程 (字型等寬)
-                ctx.fillStyle = colors.accentDot;
-                ctx.font = 'bold 18px monospace';
-                ctx.textAlign = 'left';
-                ctx.fillText(`高程：${item.code}`, cardX + 20, cardY + 68);
-
-
-                // 如果是已量測狀態，加上一個浮水印小打勾
-                if (isChecked) {
-                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
-                    ctx.lineWidth = 10;
-                    ctx.beginPath();
-                    ctx.moveTo(cardX + cardW - 55, cardY + 35);
-                    ctx.lineTo(cardX + cardW - 40, cardY + 50);
-                    ctx.lineTo(cardX + cardW - 20, cardY + 20);
-                    ctx.stroke();
+                const entry = pointMap.get(normalizedKey);
+                if (appState.checkedStates[getItemKey(item)]) {
+                    entry.isMeasured = true;
                 }
             });
 
-            // 5. 繪製底部結尾
-            ctx.strokeStyle = colors.border;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(80, height - 70);
-            ctx.lineTo(width - 80, height - 70);
-            ctx.stroke();
-
-            ctx.fillStyle = colors.textSub;
-            ctx.font = '14px "Noto Sans TC", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('測量順序對照工具 • 支援離線瀏覽與手機儲存', width / 2, height - 40);
-
-            // 6. 將 Canvas 導出成 DataURL 渲染至 <img> 預覽
-            const previewImg = document.getElementById('exportedImagePreview');
-            previewImg.src = canvas.toDataURL('image/png');
+            const allPoints = Array.from(pointMap.values());
+            const unmeasuredPoints = allPoints.filter((pt) => !pt.isMeasured);
+            return {
+                total: allPoints.length,
+                measured: allPoints.length - unmeasuredPoints.length,
+                unmeasuredPoints
+            };
         }
 
-        // 畫圓角矩形輔助函數
-        function drawRoundRect(ctx, x, y, width, height, radius) {
-            ctx.beginPath();
-            ctx.moveTo(x + radius, y);
-            ctx.lineTo(x + width - radius, y);
-            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-            ctx.lineTo(x + width, y + height - radius);
-            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-            ctx.lineTo(x + radius, y + height);
-            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-            ctx.lineTo(x, y + radius);
-            ctx.quadraticCurveTo(x, y, x + radius, y);
-            ctx.closePath();
+        function updateUnmeasuredBadge() {
+            const badge = document.getElementById('unmeasuredCountBadge');
+            if (!badge) return;
+            const { unmeasuredPoints } = getObservationPointStats();
+            badge.textContent = String(unmeasuredPoints.length);
         }
 
-        // 點擊下載圖片
-        function downloadImage(format) {
-            if (appState.parsedData.length === 0) return;
-            const canvas = document.getElementById('hiddenCanvas');
-            const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-            const ext = format === 'jpeg' ? 'jpg' : 'png';
-            
-            // 下載
+        function getUnmeasuredNote(key) {
+            if (!appState.unmeasuredNotes[key] || typeof appState.unmeasuredNotes[key] !== 'object') {
+                appState.unmeasuredNotes[key] = {
+                    included: true,
+                    reasons: [],
+                    customReason: ''
+                };
+            }
+            const note = appState.unmeasuredNotes[key];
+            if (typeof note.included !== 'boolean') note.included = true;
+            if (!Array.isArray(note.reasons)) note.reasons = [];
+            if (typeof note.customReason !== 'string') note.customReason = '';
+            return note;
+        }
+
+        function updateUnmeasuredSelectionSummary(unmeasuredPoints) {
+            const total = unmeasuredPoints.length;
+            let selected = 0;
+            unmeasuredPoints.forEach((pt) => {
+                const note = getUnmeasuredNote(pt.key);
+                if (note.included) selected++;
+            });
+
+            const countEl = document.getElementById('unmeasuredSelectedCount');
+            const toggleAll = document.getElementById('toggleAllUnmeasured');
+            if (countEl) {
+                countEl.textContent = `已選匯出 ${selected} / ${total} 筆`;
+            }
+            if (toggleAll) {
+                toggleAll.checked = total > 0 && selected === total;
+                toggleAll.indeterminate = selected > 0 && selected < total;
+            }
+        }
+
+        function renderUnmeasuredModal() {
+            const { unmeasuredPoints } = getObservationPointStats();
+            const subbar = document.getElementById('unmeasuredSubbar');
+            const container = document.getElementById('unmeasuredListContainer');
+            const btnCopy = document.getElementById('btnCopyMd');
+            const btnExport = document.getElementById('btnExportMd');
+
+            container.innerHTML = '';
+
+            if (unmeasuredPoints.length === 0) {
+                subbar.style.display = 'none';
+                btnCopy.disabled = true;
+                btnExport.disabled = true;
+
+                const empty = document.createElement('div');
+                empty.className = 'modal-empty';
+                empty.textContent = '🎉 所有英文開頭觀測點皆已完成測量！';
+                container.appendChild(empty);
+                return;
+            }
+
+            subbar.style.display = 'flex';
+            btnCopy.disabled = false;
+            btnExport.disabled = false;
+
+            unmeasuredPoints.forEach((pt) => {
+                const note = getUnmeasuredNote(pt.key);
+
+                const itemEl = document.createElement('div');
+                itemEl.className = `unmeasured-item${note.included ? '' : ' excluded'}`;
+
+                // 頂列：勾選是否列入匯出 + 點位編號 + 順序參考
+                const topRow = document.createElement('div');
+                topRow.className = 'unmeasured-item-top';
+
+                const checkLabel = document.createElement('label');
+                checkLabel.className = 'unmeasured-item-check';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = note.included;
+                checkbox.addEventListener('change', () => {
+                    note.included = checkbox.checked;
+                    itemEl.classList.toggle('excluded', !note.included);
+                    saveUnmeasuredNotes();
+                    updateUnmeasuredSelectionSummary(unmeasuredPoints);
+                });
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'unmeasured-point-name';
+                nameSpan.textContent = pt.name;
+
+                checkLabel.appendChild(checkbox);
+                checkLabel.appendChild(nameSpan);
+
+                const seqSpan = document.createElement('span');
+                seqSpan.className = 'unmeasured-point-seq';
+                seqSpan.textContent = `順序 #${pt.firstSeq}`;
+
+                topRow.appendChild(checkLabel);
+                topRow.appendChild(seqSpan);
+
+                // 快速原因標籤
+                const chipsRow = document.createElement('div');
+                chipsRow.className = 'reason-chips';
+
+                PRESET_REASONS.forEach((reason) => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'reason-chip';
+                    chip.textContent = reason;
+                    const isActive = note.reasons.includes(reason);
+                    chip.classList.toggle('active', isActive);
+                    chip.setAttribute('aria-pressed', String(isActive));
+
+                    chip.addEventListener('click', () => {
+                        const idx = note.reasons.indexOf(reason);
+                        if (idx >= 0) {
+                            note.reasons.splice(idx, 1);
+                            chip.classList.remove('active');
+                            chip.setAttribute('aria-pressed', 'false');
+                        } else {
+                            note.reasons.push(reason);
+                            chip.classList.add('active');
+                            chip.setAttribute('aria-pressed', 'true');
+                        }
+                        saveUnmeasuredNotes();
+                    });
+
+                    chipsRow.appendChild(chip);
+                });
+
+                // 自由填寫原因
+                const customInput = document.createElement('input');
+                customInput.type = 'text';
+                customInput.className = 'unmeasured-custom-input';
+                customInput.placeholder = '其他無法觀測原因或補充說明（選填）...';
+                customInput.value = note.customReason;
+                customInput.addEventListener('input', () => {
+                    note.customReason = customInput.value;
+                    saveUnmeasuredNotes();
+                });
+
+                itemEl.appendChild(topRow);
+                itemEl.appendChild(chipsRow);
+                itemEl.appendChild(customInput);
+                container.appendChild(itemEl);
+            });
+
+            updateUnmeasuredSelectionSummary(unmeasuredPoints);
+        }
+
+        function openUnmeasuredModal() {
+            const modal = document.getElementById('unmeasuredModal');
+            renderUnmeasuredModal();
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeUnmeasuredModal() {
+            const modal = document.getElementById('unmeasuredModal');
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        function escapeMarkdownCell(text) {
+            return String(text || '')
+                .replace(/\r?\n/g, ' ')
+                .replace(/\|/g, '\\|');
+        }
+
+        function formatRecordTimestamp(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            const hh = String(date.getHours()).padStart(2, '0');
+            const mm = String(date.getMinutes()).padStart(2, '0');
+            return `${y}/${m}/${d} ${hh}:${mm}`;
+        }
+
+        function formatFileDateStamp(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}${m}${d}`;
+        }
+
+        function buildUnmeasuredMarkdown() {
+            const stats = getObservationPointStats();
+            const selectedPoints = stats.unmeasuredPoints.filter((pt) => getUnmeasuredNote(pt.key).included);
+
+            if (selectedPoints.length === 0) {
+                showToast('請至少勾選一個要匯出的點位');
+                return null;
+            }
+
+            const now = new Date();
+            const sourceName = appState.fileName || '未命名檔案';
+            const lines = [
+                '# 未測量點位紀錄',
+                '',
+                `- **來源檔案**：\`${sourceName}\``,
+                `- **紀錄時間**：${formatRecordTimestamp(now)}`,
+                `- **觀測點統計**：英文開頭觀測點共 ${stats.total} 點｜已測 ${stats.measured} 點｜未測 ${stats.unmeasuredPoints.length} 點（本次匯出 ${selectedPoints.length} 點）`,
+                '',
+                '| # | 點位編號 | 無法觀測原因 |',
+                '| :---: | :--- | :--- |'
+            ];
+
+            selectedPoints.forEach((pt, idx) => {
+                const note = getUnmeasuredNote(pt.key);
+                const reasonParts = PRESET_REASONS.filter((r) => note.reasons.includes(r));
+                const customText = note.customReason.trim();
+                if (customText) {
+                    reasonParts.push(customText);
+                }
+                const reasonDisplay = reasonParts.length > 0 ? reasonParts.join('；') : '（未填寫）';
+                lines.push(`| ${idx + 1} | ${escapeMarkdownCell(pt.name)} | ${escapeMarkdownCell(reasonDisplay)} |`);
+            });
+
+            return lines.join('\n') + '\n';
+        }
+
+        function downloadUnmeasuredMarkdown() {
+            const md = buildUnmeasuredMarkdown();
+            if (!md) return;
+
+            const baseName = (appState.fileName || '測量清單').replace(/\.[^.]+$/, '').trim() || '測量清單';
+            const fileName = `未測點紀錄_${baseName}_${formatFileDateStamp(new Date())}.md`;
+            const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
             const link = document.createElement('a');
-            link.download = `測量順序路線圖_${appState.fileName.split('.')[0]}.${ext}`;
-            link.href = canvas.toDataURL(mimeType, 0.9);
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
             link.click();
-            showToast('已開始下載路線圖！');
+            document.body.removeChild(link);
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('已匯出 Markdown 紀錄檔！');
+        }
+
+        async function copyUnmeasuredMarkdown() {
+            const md = buildUnmeasuredMarkdown();
+            if (!md) return;
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(md);
+                } else {
+                    throw new Error('Clipboard API unavailable');
+                }
+                showToast('已複製 Markdown 內容！');
+            } catch (err) {
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = md;
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    showToast('已複製 Markdown 內容！');
+                } catch (fallbackErr) {
+                    console.error('複製失敗:', fallbackErr);
+                    showToast('複製失敗，請改用匯出 .md 檔');
+                }
+            }
         }
 
         // --- LocalStorage 資料持久化 ---
@@ -2193,10 +2305,15 @@
             localStorage.setItem('measure_checked_states', JSON.stringify(appState.checkedStates));
         }
 
+        function saveUnmeasuredNotes() {
+            localStorage.setItem('measure_unmeasured_notes', JSON.stringify(appState.unmeasuredNotes));
+        }
+
         function loadStateFromLocalStorage() {
             try {
                 const savedStateStr = localStorage.getItem('measure_saved_state');
                 const savedCheckedStr = localStorage.getItem('measure_checked_states');
+                const savedNotesStr = localStorage.getItem('measure_unmeasured_notes');
                 
                 if (savedStateStr) {
                     const saved = JSON.parse(savedStateStr);
@@ -2209,6 +2326,12 @@
                     
                     if (savedCheckedStr) {
                         appState.checkedStates = JSON.parse(savedCheckedStr);
+                    }
+                    if (savedNotesStr) {
+                        const parsedNotes = JSON.parse(savedNotesStr);
+                        appState.unmeasuredNotes = (parsedNotes && typeof parsedNotes === 'object') ? parsedNotes : {};
+                    } else {
+                        appState.unmeasuredNotes = {};
                     }
                     
                     // UI 更新
@@ -2230,12 +2353,15 @@
 
                     populateColumnSelects(appState.columns);
                     updateParsedData();
+                    document.getElementById('mainDisplayCard').style.display = 'block';
                     showToast('已自動載入上次的測量資料');
                 }
             } catch (err) {
                 console.error("載入歷史資料失敗:", err);
                 localStorage.removeItem('measure_saved_state');
                 localStorage.removeItem('measure_checked_states');
+                localStorage.removeItem('measure_unmeasured_notes');
+                appState.unmeasuredNotes = {};
             }
         }
 
@@ -2244,6 +2370,7 @@
             if (confirm('確定要清除所有匯入的 Excel 資料與量測紀錄嗎？')) {
                 localStorage.removeItem('measure_saved_state');
                 localStorage.removeItem('measure_checked_states');
+                localStorage.removeItem('measure_unmeasured_notes');
                 
                 appState.workbook = null;
                 appState.sheetNames = [];
@@ -2252,10 +2379,12 @@
                 appState.columns = [];
                 appState.parsedData = [];
                 appState.checkedStates = {};
-                appState.navIndex = 0;
+                appState.unmeasuredNotes = {};
                 appState.fileName = "";
                 
                 // 重置 UI
+                closeUnmeasuredModal();
+                updateUnmeasuredBadge();
                 document.getElementById('dropzone').style.display = 'flex';
                 document.getElementById('fileLoadedArea').style.display = 'none';
                 document.getElementById('settingsContainer').style.display = 'none';
